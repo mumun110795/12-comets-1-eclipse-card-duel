@@ -37,5 +37,5 @@ export function renderHands(tableEl, handEl, s, foeHand, myHand, chosenIdx = -1)
 }
 
 export function renderFoot(el, s) {
-  el.innerHTML = `<b>${wheelLabel()}</b> · counter <b>+3 POWER</b> · 3 same-suit wins = <b>CONSTELLATION +7 ✦</b> · loss = <b>ECLIPSE +1</b> (3/3: <b>−6 ♥ −1 ring</b>)`;
+  el.innerHTML = `<b>${wheelLabel()}</b> · counter <b>+3</b> · PAIR +3 / RUN +5 / FLUSH +5 / CONSTELLATION +7 ✦ · lane loss = <b>ECLIPSE +1</b> (3/3 breaks: <b>−6 ♥</b>)`;
 }
