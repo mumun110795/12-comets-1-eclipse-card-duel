@@ -57,7 +57,7 @@ body{background:#070714;display:flex;align-items:center;justify-content:center;m
 .bigplus{font-size:64px;color:#7bf1d3;font-weight:bold;text-shadow:0 0 26px rgba(90,255,190,.8)}
 </style>
 
-.card .cname{position:absolute;top:8px;right:8px;text-align:right;font-size:14.5px;font-weight:bold;max-width:74px}
+.card .cname{position:absolute;bottom:40px;left:0;right:0;text-align:center;font-size:15px;font-weight:bold}
 .card .kw{position:absolute;bottom:24px;left:0;right:0;text-align:center;font-size:11px;opacity:.9}
 .lanes{display:flex;gap:14px;margin:8px 0 2px}
 .lane{flex:1;background:rgba(10,10,34,.82);border:1.5px solid #c9a227;border-radius:10px;color:#ffe9a8;
