@@ -7,9 +7,14 @@ export function counterBonus(mine, theirs) {
 }
 export function duelMath(mine, theirs) {
   const bonus = counterBonus(mine, theirs);
-  const myPower = mine.value + Math.max(bonus, 0);
+  // Keywords are real: PIERCE +2 when a Comet counters Moon,
+  // WARD reflects 2 damage back, MEND heals 1 and draws on a Star win.
+  const pierce = mine.suit === "comet" && theirs.suit === "moon" ? 2 : 0;
+  const myPower = mine.value + Math.max(bonus, 0) + pierce;
   const theirPower = theirs.value + Math.max(-bonus, 0);
-  return { bonus, myPower, theirPower, diff: myPower - theirPower };
+  const reflect = mine.suit === "moon" && myPower < theirPower ? 2 : 0;
+  const mend = mine.suit === "star" && myPower > theirPower ? 1 : 0;
+  return { bonus, pierce, reflect, mend, myPower, theirPower, diff: myPower - theirPower };
 }
 export function wheelLabel() {
   return "☄ COMET > ☾ MOON > ★ STAR > ☄";

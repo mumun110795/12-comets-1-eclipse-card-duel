@@ -10,12 +10,13 @@ import { ledgerLines, ledgerTotal } from "./ledger-receipt.js";
 import { renderHud, renderWarden, renderHands, renderFoot } from "./render-table.js";
 import { LANES } from "./orbit-lanes.js";
 import { CAMPAIGN, BOONS } from "./campaign-wardens.js";
-import { RECIPES } from "./combo-recipes.js";
+import { RECIPES, previewCombo } from "./combo-recipes.js";
+import { laneLoss, allBroken } from "./orbit-lanes.js";
 
 const $ = (id) => document.getElementById(id);
 const shot = new URLSearchParams(location.search).get("shot");
 
-let s, myHand, foeHand, deck, busy = false, lanes;
+let s, myHand, foeHand, deck, busy = false, lanes, selectedLane = 0, lastWins = [], boon = null;
 
 function freshState() {
   return { round: 1, life: 20, wardenLife: 20, eclipse: 0, starlight: 0,
@@ -29,7 +30,7 @@ function draw() {
 
 function laneHtml() {
   return `<div class="lanes">${lanes.map((l, i) =>
-    `<div class="lane ${l.eclipse >= 2 ? "danger" : ""}">${LANES[i].name} · ECLIPSE ${"●".repeat(l.eclipse)}${"○".repeat(3 - l.eclipse)} ${l.eclipse}/3
+    `<div class="lane ${l.eclipse >= 2 ? "danger" : ""}" data-lane="${i}" style="cursor:pointer;${i === selectedLane ? "outline:3px solid #7bf1d3" : ""}">${LANES[i].name} · ECLIPSE ${"●".repeat(l.eclipse)}${"○".repeat(3 - l.eclipse)} ${l.eclipse}/3
      <small>${l.broken ? "BROKEN — dark for the run" : LANES[i].bonus + " · lane breaks at 3/3: -6 ♥"}</small></div>`).join("")}</div>`;
 }
 function paint(banner, sub = "") {
@@ -41,8 +42,17 @@ function paint(banner, sub = "") {
   $("banner").innerHTML = banner + (sub ? `<span class="sub">${sub}</span>` : "");
   document.querySelectorAll("[data-pick]").forEach((el) =>
     el.addEventListener("click", () => play(Number(el.dataset.pick))));
+  document.querySelectorAll("[data-lane]").forEach((el) =>
+    el.addEventListener("click", () => { selectedLane = Number(el.dataset.lane);
+      paint(`LANE CHOSEN: ${LANES[selectedLane].name}`, previewLine()); }));
 }
 
+function previewLine() {
+  const foe = foeHand.reduce((a, b) => (b.value > a.value ? b : a), foeHand[0]);
+  const best = myHand.map((c) => ({ c, m: duelMath(c, foe) })).sort((a, b) => b.m.diff - a.m.diff)[0];
+  const combo = previewCombo(lastWins, best.c);
+  return `preview: ${best.c.name} power ${best.m.myPower} vs ${best.m.theirPower} — he will not beat it · ${combo.text} · lane: ${LANES[selectedLane].name}`;
+}
 function endGame() {
   const won = s.wardenLife <= 0 || (s.life > 0 && s.wins >= s.losses);
   const lines = ledgerLines(s).map(([a, b, v]) =>
@@ -67,27 +77,60 @@ function play(i) {
   const m = duelMath(mine, foe);
   const won = m.diff > 0; const tied = m.diff === 0; // ties: no eclipse, no starlight, both cards burn
   if (won) { s.wins++; s.wardenLife -= m.diff; s.starlight += m.diff; }
-  else if (!tied) { s.losses++; s.life += m.diff; const li = (s.round - 1) % 3; lanes[li] = { ...lanes[li], eclipse: Math.min(3, lanes[li].eclipse + 1), broken: lanes[li].eclipse + 1 >= 3 }; }
-  const combo = applyCombo(s, mine, won);
-  s = { ...s, ...combo };
-  if (combo.bonus) s.combos++;
-  const ecl = applyEclipse(s, won);
-  s = { ...s, eclipse: ecl.eclipse, life: ecl.life, rings: ecl.rings };
+  else if (!tied) { s.losses++; s.life += m.diff; }
+  const recipe = won ? previewCombo(lastWins, mine) : { name: "—", bonus: 0 };
+  if (won) { lastWins.push(mine); s.starlight += recipe.bonus; if (recipe.bonus) s.combos++; }
+  else lastWins = [];
+  if (m.reflect) s.wardenLife -= m.reflect;
+  if (m.mend) { s.life += m.mend; draw(); }
+  let laneNote = "";
+  if (won) {
+    if (selectedLane === 0) { s.starlight += 2; laneNote = "INNER ORBIT bonus +2 ✦"; }
+    if (selectedLane === 1) { draw(); laneNote = "MIDDLE ORBIT bonus: draw 1"; }
+    if (selectedLane === 2) { s.life += 2; laneNote = "OUTER ORBIT bonus: heal 2 ♥"; }
+  } else if (!tied) {
+    const before = lanes[selectedLane].broken;
+    lanes[selectedLane] = laneLoss({ ...lanes[selectedLane], name: LANES[selectedLane].name });
+    laneNote = lanes[selectedLane].note;
+    if (lanes[selectedLane].broken && !before) { s.life -= 6; s.rings = lanes.filter((l) => !l.broken).length; }
+  }
+  const ecl = tied ? { eclipse: s.eclipse, life: s.life, rings: s.rings, note: "tie: both cards burn, no eclipse" }
+                   : applyEclipse(s, won);
+  s = { ...s, eclipse: ecl.eclipse, life: ecl.life, rings: lanes.filter((l) => !l.broken).length };
   const counterTxt = m.bonus > 0 ? `counter +3` : m.bonus < 0 ? `countered −3` : `no counter`;
   paint(
     won ? `☄ ${mine.value} ${SUITS[mine.suit].name} beats ${foe.value} ${SUITS[foe.suit].name} — YOU WIN THE DUEL`
         : `☾ ${foe.value} ${SUITS[foe.suit].name} beats ${mine.value} ${SUITS[mine.suit].name} — WARDEN TAKES IT`,
     `power ${m.myPower} vs ${m.theirPower} (${counterTxt}) = ${m.diff >= 0 ? "+" : ""}${m.diff}` +
-    (combo.bonus ? ` · CONSTELLATION +7 ✦` : "") + (ecl.note ? ` · ${ecl.note}` : ""));
+    (recipe.bonus ? ` · ${recipe.name} +${recipe.bonus} ✦` : "") + (laneNote ? ` · ${laneNote}` : "") + (m.pierce ? ` · PIERCE +2` : "") + (m.reflect ? ` · WARD reflect 2` : "") + (m.mend ? ` · MEND heal 1` : "") + (ecl.note ? ` · ${ecl.note}` : ""));
   s.round++;
   draw();
   setTimeout(() => {
     busy = false;
-    if (s.round > 12 || s.life <= 0 || s.wardenLife <= 0) endGame();
-    else paint(`ROUND ${s.round} — READ HIS HAND, PICK YOUR COUNTER`);
+    if (allBroken(lanes)) { s.life = Math.min(s.life, 0); endGame(); }
+    else if (s.round > 12 || s.life <= 0 || s.wardenLife <= 0) endGame();
+    else if (s.round === 5 || s.round === 9) boonDraft();
+    else paint(`ROUND ${s.round} — RING ${Math.ceil(s.round / 4)}: ${CAMPAIGN[Math.ceil(s.round / 4) - 1].name}`, previewLine());
   }, 1600);
 }
 
+function boonDraft() {
+  const ring = Math.ceil(s.round / 4);
+  s.wardenLife = CAMPAIGN[ring - 1].life;
+  $("overlay").className = "show";
+  $("overlay").innerHTML = `<div class="panel"><h1>RING ${ring} — BOON DRAFT</h1>
+    <h2>${CAMPAIGN[ring - 1].name} · ♥ ${CAMPAIGN[ring - 1].life} · ${CAMPAIGN[ring - 1].rule}</h2>
+    <p>Choose one boon for the rest of the run:</p>
+    ${BOONS.map((b, i) => `<button data-boon="${i}" style="margin:8px">${b.name}<br><small>${b.text}</small></button>`).join("")}</div>`;
+  document.querySelectorAll("[data-boon]").forEach((el) => el.addEventListener("click", () => {
+    boon = BOONS[Number(el.dataset.boon)];
+    if (boon.name === "COMET TAIL") myHand.forEach((c) => { if (c.suit === "comet") c.value += 2; });
+    if (boon.name === "MOON WARD") lanes.forEach((l) => { l.eclipse = Math.max(0, l.eclipse - 1); });
+    if (boon.name === "STAR CHART") s.starlight += 5;
+    $("overlay").className = ""; $("overlay").innerHTML = "";
+    paint(`ROUND ${s.round} — BOON TAKEN: ${boon.name}`, previewLine());
+  }));
+}
 function start(seed = 20261218) {
   s = freshState();
   lanes = LANES.map(() => ({ eclipse: 0, broken: false }));
@@ -113,7 +156,7 @@ function stage(n) {
     myHand = [{suit:"comet",value:10},{suit:"star",value:12},{suit:"moon",value:7},{suit:"comet",value:5},{suit:"star",value:9}]; myHand = enrich(myHand);
     lanes = [{ eclipse: 2, broken: false }, { eclipse: 1, broken: false }, { eclipse: 0, broken: false }];
     paint("ROUND 4 — INNER ORBIT ECLIPSE 2/3: ONE LOSS BREAKS THE LANE (-6 ♥)",
-          "Warden leads ☾ MOON 11 · counter ☄ COMET 10+3=13 wins · combo 2/3 COMET: win = CONSTELLATION +7 ✦");
+          "Warden leads ☾ MOON 11 · counter ☄ COMET 10+3+2 PIERCE=15 wins · combo 2/3 COMET: win = CONSTELLATION +7 ✦");
   } else if (n === "2") {
     paint("");
     $("overlay").className = "show";
@@ -131,17 +174,17 @@ function stage(n) {
       <p>☄ COMET &gt; ☾ MOON &gt; ★ STAR &gt; ☄ COMET</p>
       <button onclick="location.search=''">BEGIN THE DUEL</button></div>`;
   } else if (n === "3") {
-    s = { ...s, round: 5, life: 11, wardenLife: 12, eclipse: 2, starlight: 26,
+    s = { ...s, round: 5, life: 11, wardenLife: 10, eclipse: 2, starlight: 28,
           rings: 2, wins: 3, losses: 1, combos: 1 };
     foeHand = [{suit:"moon",value:8},{suit:"star",value:10},{suit:"comet",value:6},{suit:"moon",value:5}]; foeHand = enrich(foeHand);
     myHand = [{suit:"star",value:11},{suit:"moon",value:9},{suit:"comet",value:7},{suit:"star",value:6}]; myHand = enrich(myHand);
     paint("CONSTELLATION COMPLETE — THREE COMETS IN A ROW",
-          "☄ 10+3=13 beat ☾ 11 · duel +2 ✦ · combo bonus below");
+          "☄ 10+3+2 PIERCE=15 beat ☾ 11 · duel +4 ✦ · combo bonus below");
     $("overlay").className = "show";
     $("overlay").style.background = "transparent";
     $("overlay").innerHTML = `<div class="panel" style="padding:16px 40px">
       <div class="bigplus">+7 ✦</div>
-      <p><b>CONSTELLATION BONUS</b> · starlight 17 + 2 + 7 = <b>26 ✦</b> · Warden ♥ 14 − 2 = <b>12</b></p></div>`;
+      <p><b>CONSTELLATION BONUS</b> · starlight 17 + 4 + 7 = <b>28 ✦</b> · Warden ♥ 14 − 4 = <b>10</b></p></div>`;
   } else if (n === "4") {
     s = { ...s, round: 12, life: 8, wardenLife: 0, eclipse: 1, starlight: 31,
           rings: 2, wins: 8, losses: 4, combos: 2 };
