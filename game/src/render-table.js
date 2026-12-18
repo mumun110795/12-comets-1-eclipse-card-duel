@@ -8,7 +8,7 @@ export function cardHtml(card, cls = "") {
     <div class="val" style="color:${s.color === "#ffd166" ? "#b8860b" : s.color}">${card.value}</div>
     <div class="suit">${s.glyph} ${s.name}</div>
     <div class="glyph" style="color:${s.color}">${s.glyph}</div>
-    <div class="pow">POWER ${card.value}</div></div>`;
+    <div class="cname">${card.name ?? ""}</div><div class="kw">${card.keyword ?? ""}</div><div class="pow">POWER ${card.value}</div></div>`;
 }
 
 export function renderHud(el, s) {

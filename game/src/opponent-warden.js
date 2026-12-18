@@ -10,8 +10,8 @@ export function wardenIntent(hand, round) {
     line: `“Round ${round}: I lead ${SUITS[lead.suit].glyph} ${SUITS[lead.suit].name}. Answer with ${SUITS[counter].glyph} ${SUITS[counter].name} — or darken.”`,
   };
 }
-export function wardenPick(hand, playerCard) {
-  // Plays the cheapest card that still beats the player's power, else dumps low.
-  const sorted = [...hand].sort((a, b) => a.value - b.value);
-  return sorted.find((c) => c.value > playerCard.value) ?? sorted[0];
+export function wardenPick(hand) {
+  // Honest telegraph: he always plays the lead card his intent announced
+  // (his highest card), so the counter you read is the counter that works.
+  return hand.reduce((a, b) => (b.value > a.value ? b : a), hand[0]);
 }

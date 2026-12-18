@@ -20,11 +20,11 @@ body{background:#070714;display:flex;align-items:center;justify-content:center;m
 #table{position:absolute;left:270px;right:36px;top:196px;z-index:3}
 .handlabel{color:#ffe9a8;font-size:17px;font-weight:bold;letter-spacing:2.5px;text-shadow:0 2px 3px #000;margin:4px 0 6px}
 .row{display:flex;gap:14px}
-.card{width:118px;height:164px;border-radius:13px;background:linear-gradient(165deg,#fff8e6,#f3dfae);
+.card{width:124px;height:158px;border-radius:13px;background:linear-gradient(165deg,#fff8e6,#f3dfae);
   border:3px solid #c9a227;position:relative;box-shadow:0 8px 20px rgba(0,0,0,.55);flex:none}
 .card .val{position:absolute;top:5px;left:10px;font-size:38px;font-weight:bold}
 .card .suit{position:absolute;z-index:2;top:44px;left:11px;font-size:24px;font-weight:bold;letter-spacing:1px}
-.card .glyph{position:absolute;left:0;right:0;top:78px;display:flex;align-items:center;justify-content:center;font-size:48px;opacity:.92}
+.card .glyph{position:absolute;left:0;right:0;top:70px;display:flex;align-items:center;justify-content:center;font-size:48px;opacity:.92}
 .card .pow{position:absolute;bottom:6px;right:9px;font-size:17px;font-weight:bold;color:#5b4300}
 .card.foe{background:linear-gradient(165deg,#2a1650,#170b33);color:#e6dcff}
 .card.foe .pow{color:#c9b8ff}
@@ -56,3 +56,14 @@ body{background:#070714;display:flex;align-items:center;justify-content:center;m
 .winloss .w{color:#7bf1d3}.winloss .l{color:#ff9d9d}
 .bigplus{font-size:64px;color:#7bf1d3;font-weight:bold;text-shadow:0 0 26px rgba(90,255,190,.8)}
 </style>
+
+.card .cname{position:absolute;top:8px;right:8px;text-align:right;font-size:14.5px;font-weight:bold;max-width:74px}
+.card .kw{position:absolute;bottom:24px;left:0;right:0;text-align:center;font-size:11px;opacity:.9}
+.lanes{display:flex;gap:14px;margin:8px 0 2px}
+.lane{flex:1;background:rgba(10,10,34,.82);border:1.5px solid #c9a227;border-radius:10px;color:#ffe9a8;
+  padding:6px 12px;font-size:16px;font-weight:bold}
+.lane small{display:block;color:#9fd8ff;font-size:12.5px;font-weight:normal}
+.lane.danger{border-color:#ff5d5d;color:#ffd2d2}
+.campaign{display:flex;gap:14px;justify-content:center;margin:12px 0 2px}
+.campaign div{border:1.5px solid #8b6cff;border-radius:10px;padding:8px 14px;font-size:15px;color:#e6dcff;max-width:240px}
+.campaign b{color:#ffe9a8;display:block;font-size:16px}
