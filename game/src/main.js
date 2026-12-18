@@ -16,7 +16,7 @@ import { laneLoss, allBroken } from "./orbit-lanes.js";
 const $ = (id) => document.getElementById(id);
 const shot = new URLSearchParams(location.search).get("shot");
 
-let s, myHand, foeHand, deck, busy = false, lanes, selectedLane = 0, lastWins = [], lastPlayed = [], boon = null;
+let s, myHand, foeHand, deck, busy = false, lanes, selectedLane = 0, lastWins = [], lastPlayed = [], boon = null, pendingDraw = 0;
 
 function freshState() {
   return { round: 1, life: 20, wardenLife: 20, eclipse: 0, starlight: 0,
@@ -83,16 +83,16 @@ function play(i) {
   if (won) { lastWins.push(mine); s.starlight += recipe.bonus; if (recipe.bonus) s.combos++; if (recipe.name === 'CONSTELLATION') lastWins = []; }
   else lastWins = [];
   if (m.reflect) s.wardenLife -= m.reflect;
-  if (m.mend) { s.life += m.mend; if (deck.length) myHand.push(deck.pop()); }
+  if (m.mend) { s.life += m.mend; pendingDraw++; }
   let laneNote = "";
   if (won) {
     if (selectedLane === 0) { s.starlight += 2; laneNote = "INNER ORBIT bonus +2 ✦"; }
-    if (selectedLane === 1) { if (deck.length) myHand.push(deck.pop()); laneNote = "MIDDLE ORBIT bonus: draw 1 (6 cards)"; }
+    if (selectedLane === 1) { pendingDraw++; laneNote = "MIDDLE ORBIT bonus: draw 1 (6 cards)"; }
     if (selectedLane === 2) { s.life += 2; laneNote = "OUTER ORBIT bonus: heal 2 ♥"; }
   } else if (!tied) {
     const before = lanes[selectedLane].broken;
     lanes[selectedLane] = laneLoss({ ...lanes[selectedLane], name: LANES[selectedLane].name });
-    if (s.round > 8) { const other = (selectedLane + 1) % 3; lanes[other] = laneLoss({ ...lanes[other], name: LANES[other].name }); } // Ring 3: every loss darkens two lanes
+    if (s.round > 8) { const other = (selectedLane + 1) % 3; const wasBroken = lanes[other].broken; lanes[other] = laneLoss({ ...lanes[other], name: LANES[other].name }); if (lanes[other].broken && !wasBroken) { s.life -= 6; laneNote += ` + ${LANES[other].name} BREAKS: -6 ♥`; } } // Ring 3: every loss darkens two lanes
     laneNote = lanes[selectedLane].note;
     if (lanes[selectedLane].broken && !before) { s.life -= 6; s.rings = lanes.filter((l) => !l.broken).length; }
   }
@@ -108,6 +108,7 @@ function play(i) {
     (recipe.bonus ? ` · ${recipe.name} +${recipe.bonus} ✦` : "") + (laneNote ? ` · ${laneNote}` : "") + (m.pierce ? ` · PIERCE +2` : "") + (m.reflect ? ` · WARD reflect 2` : "") + (m.mend ? ` · MEND heal 1` : "") + (ecl.note ? ` · ${ecl.note}` : ""));
   s.round++;
   draw();
+  while (pendingDraw > 0 && deck.length) { myHand.push(deck.pop()); pendingDraw--; } // bonus draw AFTER refill = real 6th card
   setTimeout(() => {
     busy = false;
     if (allBroken(lanes)) { s.life = Math.min(s.life, 0); endGame(); }
@@ -141,7 +142,7 @@ function start(seed = 20261218) {
   myHand = []; foeHand = [];
   draw();
   paint("ROUND 1 — READ HIS HAND, PICK YOUR COUNTER",
-        "Win duels to bank starlight. Three losses complete the eclipse.");
+        "Win duels to bank starlight. A lane at eclipse 3/3 breaks for -6 life.");
 }
 
 // ---- Staged screenshot states (real renders of this same code) ----
@@ -168,8 +169,8 @@ function stage(n) {
       <h1>12 COMETS, 1 ECLIPSE</h1><h2>ORBIT PACT DUEL</h2>
       <p>Twelve rounds. The Eclipse Warden telegraphs his suit every round —
       counter it for <b>+3 power</b>, chain 3 same-suit wins for a
-      <b>Constellation +7 ✦</b>, and never lose 3 duels:
-      the completed eclipse costs <b>6 ♥ and an orbit ring</b>.</p>
+      <b>Constellation +7 ✦</b>, and never let a lane reach eclipse 3/3:
+      a broken lane costs <b>6 ♥</b>, all three broken is total eclipse.</p>
       <div class="counts">36 CARDS · 3 SUITS · 12 ROUNDS · 3 ORBIT RINGS · 1 ECLIPSE</div>
       <div class="campaign">${CAMPAIGN.map((c) => `<div><b>RING ${c.ring}: ${c.name}</b>♥ ${c.life} · ${c.rule}</div>`).join("")}</div>
       <p style="font-size:17px;margin-top:10px">Boon draft between rings: ${BOONS.map((b) => `<b>${b.name}</b> (${b.text})`).join(" · ")}</p>

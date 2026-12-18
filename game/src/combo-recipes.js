@@ -7,8 +7,13 @@ export const RECIPES = [
   { name: "CONSTELLATION", rule: "3 same-suit wins in a row", bonus: 7 },
 ];
 export function previewCombo(lastWins, candidate, lastPlayed = []) {
+  const playedFirst = [...lastPlayed.slice(-2), candidate];
   const trio = [...lastWins.slice(-2), candidate];
-  if (trio.length < 3) return { name: "—", bonus: 0, text: "combo needs 3 wins" };
+  if (trio.length < 3) {
+    if (playedFirst.length === 3 && playedFirst.every((c) => c.suit === candidate.suit))
+      return { name: "FLUSH", bonus: 5, text: `3× ${candidate.suit.toUpperCase()} played = +5 ✦` };
+    return { name: "—", bonus: 0, text: "combo needs 3 wins" };
+  }
   const values = trio.map((c) => c.value).sort((a, b) => a - b);
   if (trio.every((c) => c.suit === candidate.suit))
     return { name: "CONSTELLATION", bonus: 7, text: `3× ${candidate.suit.toUpperCase()} wins = +7 ✦` };

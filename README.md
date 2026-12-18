@@ -8,8 +8,8 @@
 Warden on a painted cosmic card table. His hand is open and his intent is
 written on the table: he telegraphs the suit he leads with. Counter it
 (Comet > Moon > Star > Comet) for +3 power, chain three same-suit wins for a
-Constellation +7 starlight, and never lose three duels — the completed
-eclipse costs 6 life and an orbit ring. 36 cards, 3 suits, 12 rounds,
+Constellation +7 starlight, and never let an orbit lane reach
+eclipse 3/3 — a broken lane costs 6 life, all three broken is total eclipse. 36 cards, 3 suits, 12 rounds,
 3 orbit rings, 1 eclipse. The duel ledger at the end shows every point with
 its arithmetic, win and loss alike.
 
