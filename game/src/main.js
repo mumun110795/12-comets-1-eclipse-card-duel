@@ -16,7 +16,7 @@ import { laneLoss, allBroken } from "./orbit-lanes.js";
 const $ = (id) => document.getElementById(id);
 const shot = new URLSearchParams(location.search).get("shot");
 
-let s, myHand, foeHand, deck, busy = false, lanes, selectedLane = 0, lastWins = [], boon = null;
+let s, myHand, foeHand, deck, busy = false, lanes, selectedLane = 0, lastWins = [], lastPlayed = [], boon = null;
 
 function freshState() {
   return { round: 1, life: 20, wardenLife: 20, eclipse: 0, starlight: 0,
@@ -50,7 +50,7 @@ function paint(banner, sub = "") {
 function previewLine() {
   const foe = foeHand.reduce((a, b) => (b.value > a.value ? b : a), foeHand[0]);
   const best = myHand.map((c) => ({ c, m: duelMath(c, foe) })).sort((a, b) => b.m.diff - a.m.diff)[0];
-  const combo = previewCombo(lastWins, best.c);
+  const combo = previewCombo(lastWins, best.c, lastPlayed);
   return `preview: ${best.c.name} power ${best.m.myPower} vs ${best.m.theirPower} — ${best.m.diff > 0 ? "he will not beat it" : best.m.diff === 0 ? "a tie burns both" : "he beats every card: pick your cheapest loss"} · ${combo.text} · lane: ${LANES[selectedLane].name}`;
 }
 function endGame() {
@@ -78,7 +78,8 @@ function play(i) {
   const won = m.diff > 0; const tied = m.diff === 0; // ties: no eclipse, no starlight, both cards burn
   if (won) { s.wins++; s.wardenLife -= m.diff; s.starlight += m.diff; }
   else if (!tied) { s.losses++; s.life += m.diff; }
-  const recipe = won ? previewCombo(lastWins, mine) : { name: "—", bonus: 0 };
+  const recipe = won ? previewCombo(lastWins, mine, lastPlayed) : { name: "—", bonus: 0 };
+  lastPlayed.push(mine);
   if (won) { lastWins.push(mine); s.starlight += recipe.bonus; if (recipe.bonus) s.combos++; if (recipe.name === 'CONSTELLATION') lastWins = []; }
   else lastWins = [];
   if (m.reflect) s.wardenLife -= m.reflect;
