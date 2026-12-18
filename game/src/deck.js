@@ -4,7 +4,7 @@ export const SUITS = {
   moon: { name: "MOON", glyph: "☾", color: "#c9b8ff", beats: "star" },
   star: { name: "STAR", glyph: "★", color: "#7bf1d3", beats: "comet" },
 };
-export const KEYWORDS = { comet: "PIERCE +2 vs Moon", moon: "WARD: reflect 2", star: "MEND: heal 1, draw" };
+export const KEYWORDS = { comet: "PIERCE +2 vs Moon", moon: "WARD: reflect 2 if beaten", star: "MEND: heal 1, draw" };
 const NAMES = {
   comet: ["Spark","Cinder","Tailwind","Emberfall","Swift","Blaze","Streak","Firebrand","Meteor","Cometfall","Nova","First Comet"],
   moon: ["Pale","Crescent","Tidecaller","Veil","Mirror","Dreamer","Warden","Umbra","Eclipse","Silent","Queen","Dark Moon"],
