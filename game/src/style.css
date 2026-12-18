@@ -55,7 +55,6 @@ body{background:#070714;display:flex;align-items:center;justify-content:center;m
 .winloss div{border:2px solid #c9a227;border-radius:12px;padding:10px 26px;font-size:22px;font-weight:bold}
 .winloss .w{color:#7bf1d3}.winloss .l{color:#ff9d9d}
 .bigplus{font-size:64px;color:#7bf1d3;font-weight:bold;text-shadow:0 0 26px rgba(90,255,190,.8)}
-</style>
 
 .card .cname{position:absolute;bottom:40px;left:0;right:0;text-align:center;font-size:15px;font-weight:bold}
 .card .kw{position:absolute;bottom:24px;left:0;right:0;text-align:center;font-size:11px;opacity:.9}
