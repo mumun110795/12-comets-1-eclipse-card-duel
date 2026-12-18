@@ -51,7 +51,7 @@ function previewLine() {
   const foe = foeHand.reduce((a, b) => (b.value > a.value ? b : a), foeHand[0]);
   const best = myHand.map((c) => ({ c, m: duelMath(c, foe) })).sort((a, b) => b.m.diff - a.m.diff)[0];
   const combo = previewCombo(lastWins, best.c);
-  return `preview: ${best.c.name} power ${best.m.myPower} vs ${best.m.theirPower} — he will not beat it · ${combo.text} · lane: ${LANES[selectedLane].name}`;
+  return `preview: ${best.c.name} power ${best.m.myPower} vs ${best.m.theirPower} — ${best.m.diff > 0 ? "he will not beat it" : best.m.diff === 0 ? "a tie burns both" : "he beats every card: pick your cheapest loss"} · ${combo.text} · lane: ${LANES[selectedLane].name}`;
 }
 function endGame() {
   const won = s.wardenLife <= 0 || (s.life > 0 && s.wins >= s.losses);
