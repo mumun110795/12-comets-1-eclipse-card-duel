@@ -1,0 +1,141 @@
+// 12 COMETS, 1 ECLIPSE — Orbit Pact Duel.
+// Twelve rounds against the Eclipse Warden. Counter his telegraphed suit,
+// chain constellations for starlight, and never let the eclipse complete.
+import { buildDeck, seededRng, SUITS } from "./deck.js";
+import { duelMath } from "./counter-wheel.js";
+import { applyEclipse } from "./eclipse-meter.js";
+import { applyCombo } from "./constellation-combo.js";
+import { wardenIntent, wardenPick } from "./opponent-warden.js";
+import { ledgerLines, ledgerTotal } from "./ledger-receipt.js";
+import { renderHud, renderWarden, renderHands, renderFoot } from "./render-table.js";
+
+const $ = (id) => document.getElementById(id);
+const shot = new URLSearchParams(location.search).get("shot");
+
+let s, myHand, foeHand, deck, busy = false;
+
+function freshState() {
+  return { round: 1, life: 20, wardenLife: 20, eclipse: 0, starlight: 0,
+           rings: 3, wins: 0, losses: 0, combos: 0, comboSuit: null, comboCount: 0 };
+}
+
+function draw() {
+  while (myHand.length < 5 && deck.length) myHand.push(deck.pop());
+  while (foeHand.length < 5 && deck.length) foeHand.push(deck.pop());
+}
+
+function paint(banner, sub = "") {
+  renderHud($("hud"), s);
+  renderWarden($("warden"), wardenIntent(foeHand, s.round).line);
+  renderHands($("table"), $("hand"), s, foeHand, myHand);
+  renderFoot($("foot"), s);
+  $("banner").innerHTML = banner + (sub ? `<span class="sub">${sub}</span>` : "");
+  document.querySelectorAll("[data-pick]").forEach((el) =>
+    el.addEventListener("click", () => play(Number(el.dataset.pick))));
+}
+
+function endGame() {
+  const won = s.wardenLife <= 0 || (s.life > 0 && s.wins >= s.losses);
+  const lines = ledgerLines(s).map(([a, b, v]) =>
+    `<tr><td>${a}</td><td>${b}</td><td class="n">${v >= 0 ? "+" : ""}${v}</td></tr>`).join("");
+  $("overlay").className = "show";
+  $("overlay").innerHTML = `<div class="panel">
+    <h1>${won ? "☀ DAWN BREAKS — YOU WIN" : "🌑 TOTAL ECLIPSE — YOU LOSE"}</h1>
+    <h2>DUEL LEDGER · EVERY POINT SHOWN</h2>
+    <table class="ledger">${lines}
+      <tr class="total"><td>FINAL SCORE</td><td></td><td class="n">${ledgerTotal(s)}</td></tr></table>
+    <div class="winloss"><div class="w">WIN ${s.wins} DUELS</div><div class="l">LOSS ${s.losses} DUELS</div></div>
+    <p style="margin-top:12px">Next run: counter the telegraph every round, or bank starlight early?</p>
+    <button onclick="location.reload()">DUEL AGAIN</button></div>`;
+}
+
+function play(i) {
+  if (busy || !myHand[i]) return;
+  busy = true;
+  const mine = myHand.splice(i, 1)[0];
+  const foe = wardenPick(foeHand, mine);
+  foeHand.splice(foeHand.indexOf(foe), 1);
+  const m = duelMath(mine, foe);
+  const won = m.diff > 0;
+  if (won) { s.wins++; s.wardenLife -= m.diff; s.starlight += m.diff; }
+  else { s.losses++; s.life += m.diff; }
+  const combo = applyCombo(s, mine, won);
+  s = { ...s, ...combo };
+  if (combo.bonus) s.combos++;
+  const ecl = applyEclipse(s, won);
+  s = { ...s, eclipse: ecl.eclipse, life: ecl.life, rings: ecl.rings };
+  const counterTxt = m.bonus > 0 ? `counter +3` : m.bonus < 0 ? `countered −3` : `no counter`;
+  paint(
+    won ? `☄ ${mine.value} ${SUITS[mine.suit].name} beats ${foe.value} ${SUITS[foe.suit].name} — YOU WIN THE DUEL`
+        : `☾ ${foe.value} ${SUITS[foe.suit].name} beats ${mine.value} ${SUITS[mine.suit].name} — WARDEN TAKES IT`,
+    `power ${m.myPower} vs ${m.theirPower} (${counterTxt}) = ${m.diff >= 0 ? "+" : ""}${m.diff}` +
+    (combo.bonus ? ` · CONSTELLATION +7 ✦` : "") + (ecl.note ? ` · ${ecl.note}` : ""));
+  s.round++;
+  draw();
+  setTimeout(() => {
+    busy = false;
+    if (s.round > 12 || s.life <= 0 || s.wardenLife <= 0) endGame();
+    else paint(`ROUND ${s.round} — READ HIS HAND, PICK YOUR COUNTER`);
+  }, 1600);
+}
+
+function start(seed = 20261218) {
+  s = freshState();
+  deck = buildDeck(seededRng(seed));
+  myHand = []; foeHand = [];
+  draw();
+  paint("ROUND 1 — READ HIS HAND, PICK YOUR COUNTER",
+        "Win duels to bank starlight. Three losses complete the eclipse.");
+}
+
+// ---- Staged screenshot states (real renders of this same code) ----
+function stage(n) {
+  start();
+  if (n === "1") {
+    // Peak jeopardy: Round 4, eclipse 2/3, one ring already lost.
+    s = { ...s, round: 4, life: 11, wardenLife: 14, eclipse: 2, starlight: 17,
+          rings: 2, wins: 2, losses: 1, comboSuit: "comet", comboCount: 2 };
+    foeHand = [{suit:"moon",value:11},{suit:"star",value:8},{suit:"moon",value:6},{suit:"comet",value:9},{suit:"star",value:4}];
+    myHand = [{suit:"comet",value:10},{suit:"star",value:12},{suit:"moon",value:7},{suit:"comet",value:5},{suit:"star",value:9}];
+    paint("ROUND 4 — ECLIPSE 2/3: ONE LOSS DARKENS THE SUN",
+          "Warden leads ☾ MOON 11 · counter ☄ COMET 10+3=13 wins · combo 2/3 COMET: win = CONSTELLATION +7 ✦");
+  } else if (n === "2") {
+    paint("");
+    $("overlay").className = "show";
+    $("overlay").innerHTML = `<div class="panel">
+      <h1>12 COMETS, 1 ECLIPSE</h1><h2>ORBIT PACT DUEL</h2>
+      <p>Twelve rounds. The Eclipse Warden telegraphs his suit every round —
+      counter it for <b>+3 power</b>, chain 3 same-suit wins for a
+      <b>Constellation +7 ✦</b>, and never lose 3 duels:
+      the completed eclipse costs <b>6 ♥ and an orbit ring</b>.</p>
+      <div class="counts">36 CARDS · 3 SUITS · 12 ROUNDS · 3 ORBIT RINGS · 1 ECLIPSE</div>
+      <p>☄ COMET &gt; ☾ MOON &gt; ★ STAR &gt; ☄ COMET</p>
+      <button onclick="location.search=''">BEGIN THE DUEL</button></div>`;
+  } else if (n === "3") {
+    s = { ...s, round: 5, life: 16, wardenLife: 9, eclipse: 1, starlight: 24,
+          rings: 3, wins: 4, losses: 1, combos: 1 };
+    foeHand = [{suit:"moon",value:8},{suit:"star",value:10},{suit:"comet",value:6},{suit:"moon",value:5}];
+    myHand = [{suit:"star",value:11},{suit:"moon",value:9},{suit:"comet",value:7},{suit:"star",value:6}];
+    paint("CONSTELLATION COMPLETE — THREE COMETS IN A ROW",
+          "☄ 10+3=13 beat ☾ 11 · duel +2 ✦ · combo bonus below");
+    $("overlay").className = "show";
+    $("overlay").style.background = "transparent";
+    $("overlay").innerHTML = `<div class="panel" style="padding:16px 40px">
+      <div class="bigplus">+7 ✦</div>
+      <p><b>CONSTELLATION BONUS</b> · starlight 17 + 7 = <b>24 ✦</b> · Warden ♥ 11 − 2 = <b>9</b></p></div>`;
+  } else if (n === "4") {
+    s = { ...s, round: 12, life: 8, wardenLife: 0, eclipse: 1, starlight: 31,
+          rings: 2, wins: 8, losses: 4, combos: 2 };
+    foeHand = [{suit:"star",value:3}];
+    myHand = [{suit:"comet",value:12},{suit:"moon",value:10}];
+    paint("ROUND 12 — THE LAST COMET FALLS");
+    endGame();
+  }
+}
+
+document.addEventListener("keydown", (e) => {
+  const i = Number(e.key) - 1;
+  if (i >= 0 && i < 5) play(i);
+});
+
+if (shot) stage(shot); else start();

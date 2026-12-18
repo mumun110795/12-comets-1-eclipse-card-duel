@@ -1,0 +1,58 @@
+*{box-sizing:border-box;margin:0;font-family:Georgia,'Times New Roman',serif}
+body{background:#070714;display:flex;align-items:center;justify-content:center;min-height:100vh}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;border-radius:14px;box-shadow:0 0 60px #000}
+#backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 46%,rgba(4,4,18,.62) 100%)}
+#hud{position:absolute;top:0;left:0;right:0;display:flex;gap:10px;padding:12px 16px;z-index:5}
+.pill{background:rgba(10,10,34,.86);border:1.5px solid #c9a227;border-radius:10px;color:#ffe9a8;
+  padding:7px 14px;font-size:19px;font-weight:bold;letter-spacing:.4px;white-space:nowrap}
+.pill small{display:block;font-size:11px;color:#9fd8ff;letter-spacing:2px}
+.pill.danger{border-color:#ff5d5d;color:#ffd2d2}
+#banner{position:absolute;top:86px;left:0;right:0;text-align:center;z-index:5;color:#fff;
+  font-size:30px;font-weight:bold;text-shadow:0 2px 0 #000,0 0 22px rgba(255,190,60,.75);letter-spacing:.5px}
+#banner .sub{display:block;font-size:19px;color:#ffe9a8;margin-top:3px}
+#warden{position:absolute;left:22px;top:150px;width:218px;z-index:4;text-align:center}
+#warden img{width:196px;height:196px;object-fit:cover;border-radius:50%;border:3px solid #c9a227;
+  box-shadow:0 0 34px rgba(160,90,255,.65)}
+#warden .name{color:#fff;font-size:21px;font-weight:bold;text-shadow:0 2px 4px #000;margin-top:6px}
+#warden .intent{background:rgba(16,8,40,.88);border:1.5px solid #8b6cff;border-radius:10px;color:#e6dcff;
+  font-size:16.5px;line-height:1.3;padding:9px 11px;margin-top:7px}
+#table{position:absolute;left:270px;right:36px;top:196px;z-index:3}
+.handlabel{color:#ffe9a8;font-size:17px;font-weight:bold;letter-spacing:2.5px;text-shadow:0 2px 3px #000;margin:4px 0 6px}
+.row{display:flex;gap:14px}
+.card{width:118px;height:164px;border-radius:13px;background:linear-gradient(165deg,#fff8e6,#f3dfae);
+  border:3px solid #c9a227;position:relative;box-shadow:0 8px 20px rgba(0,0,0,.55);flex:none}
+.card .val{position:absolute;top:5px;left:10px;font-size:38px;font-weight:bold}
+.card .suit{position:absolute;top:44px;left:11px;font-size:24px;font-weight:bold;letter-spacing:1px}
+.card .glyph{position:absolute;left:0;right:0;top:66px;display:flex;align-items:center;justify-content:center;font-size:56px;opacity:.92}
+.card .pow{position:absolute;bottom:6px;right:9px;font-size:17px;font-weight:bold;color:#5b4300}
+.card.foe{background:linear-gradient(165deg,#2a1650,#170b33);color:#e6dcff}
+.card.foe .pow{color:#c9b8ff}
+.card.pick{cursor:pointer;transition:transform .12s}
+.card.pick:hover{transform:translateY(-14px)}
+.card.chosen{outline:4px solid #7bf1d3;transform:translateY(-14px)}
+.card.dim{opacity:.55}
+#hand{position:absolute;left:270px;right:36px;bottom:52px;z-index:3}
+#foot{position:absolute;left:0;right:0;bottom:0;z-index:5;background:rgba(6,6,24,.9);color:#cfe9ff;
+  font-size:18px;text-align:center;padding:10px;letter-spacing:.4px}
+#foot b{color:#ffe9a8}
+#overlay{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;
+  background:rgba(5,5,20,.55)}
+#overlay.show{display:flex}
+.panel{background:rgba(12,10,38,.95);border:2.5px solid #c9a227;border-radius:18px;color:#fff;
+  padding:24px 40px;text-align:center;max-width:860px;box-shadow:0 0 50px rgba(0,0,0,.7)}
+.panel h1{font-size:48px;white-space:nowrap;letter-spacing:2px;color:#ffe9a8;text-shadow:0 3px 0 #6b4e00}
+.panel h2{font-size:26px;color:#9fd8ff;margin:6px 0 14px;letter-spacing:3px}
+.panel p{font-size:20px;line-height:1.45;color:#eaf2ff}
+.panel .counts{font-size:21px;color:#ffd166;font-weight:bold;margin:14px 0}
+.panel button{font:inherit;font-size:23px;font-weight:bold;background:linear-gradient(#ffd166,#c9a227);
+  border:0;border-radius:12px;padding:13px 38px;cursor:pointer;color:#2a1d00;margin-top:16px}
+.ledger{margin:12px auto 4px;border-collapse:collapse;font-size:21px}
+.ledger td{padding:5px 18px;text-align:left;color:#eaf2ff}
+.ledger td.n{text-align:right;font-weight:bold;color:#ffe9a8}
+.ledger tr.total td{border-top:2px solid #c9a227;font-size:26px;color:#7bf1d3}
+.winloss{display:flex;gap:22px;justify-content:center;margin-top:14px}
+.winloss div{border:2px solid #c9a227;border-radius:12px;padding:10px 26px;font-size:22px;font-weight:bold}
+.winloss .w{color:#7bf1d3}.winloss .l{color:#ff9d9d}
+.bigplus{font-size:64px;color:#7bf1d3;font-weight:bold;text-shadow:0 0 26px rgba(90,255,190,.8)}
+</style>
