@@ -112,8 +112,8 @@ function stage(n) {
       <p>☄ COMET &gt; ☾ MOON &gt; ★ STAR &gt; ☄ COMET</p>
       <button onclick="location.search=''">BEGIN THE DUEL</button></div>`;
   } else if (n === "3") {
-    s = { ...s, round: 5, life: 16, wardenLife: 9, eclipse: 1, starlight: 24,
-          rings: 3, wins: 4, losses: 1, combos: 1 };
+    s = { ...s, round: 5, life: 11, wardenLife: 12, eclipse: 2, starlight: 24,
+          rings: 2, wins: 3, losses: 1, combos: 1 };
     foeHand = [{suit:"moon",value:8},{suit:"star",value:10},{suit:"comet",value:6},{suit:"moon",value:5}];
     myHand = [{suit:"star",value:11},{suit:"moon",value:9},{suit:"comet",value:7},{suit:"star",value:6}];
     paint("CONSTELLATION COMPLETE — THREE COMETS IN A ROW",
@@ -122,7 +122,7 @@ function stage(n) {
     $("overlay").style.background = "transparent";
     $("overlay").innerHTML = `<div class="panel" style="padding:16px 40px">
       <div class="bigplus">+7 ✦</div>
-      <p><b>CONSTELLATION BONUS</b> · starlight 17 + 7 = <b>24 ✦</b> · Warden ♥ 11 − 2 = <b>9</b></p></div>`;
+      <p><b>CONSTELLATION BONUS</b> · starlight 17 + 7 = <b>24 ✦</b> · Warden ♥ 14 − 2 = <b>12</b></p></div>`;
   } else if (n === "4") {
     s = { ...s, round: 12, life: 8, wardenLife: 0, eclipse: 1, starlight: 31,
           rings: 2, wins: 8, losses: 4, combos: 2 };

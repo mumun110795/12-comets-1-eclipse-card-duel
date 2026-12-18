@@ -23,8 +23,8 @@ body{background:#070714;display:flex;align-items:center;justify-content:center;m
 .card{width:118px;height:164px;border-radius:13px;background:linear-gradient(165deg,#fff8e6,#f3dfae);
   border:3px solid #c9a227;position:relative;box-shadow:0 8px 20px rgba(0,0,0,.55);flex:none}
 .card .val{position:absolute;top:5px;left:10px;font-size:38px;font-weight:bold}
-.card .suit{position:absolute;top:44px;left:11px;font-size:24px;font-weight:bold;letter-spacing:1px}
-.card .glyph{position:absolute;left:0;right:0;top:66px;display:flex;align-items:center;justify-content:center;font-size:56px;opacity:.92}
+.card .suit{position:absolute;z-index:2;top:44px;left:11px;font-size:24px;font-weight:bold;letter-spacing:1px}
+.card .glyph{position:absolute;left:0;right:0;top:78px;display:flex;align-items:center;justify-content:center;font-size:48px;opacity:.92}
 .card .pow{position:absolute;bottom:6px;right:9px;font-size:17px;font-weight:bold;color:#5b4300}
 .card.foe{background:linear-gradient(165deg,#2a1650,#170b33);color:#e6dcff}
 .card.foe .pow{color:#c9b8ff}
