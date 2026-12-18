@@ -80,7 +80,7 @@ function play(i) {
   else if (!tied) { s.losses++; s.life += m.diff; }
   const recipe = won ? previewCombo(lastWins, mine, lastPlayed) : { name: "—", bonus: 0 };
   lastPlayed.push(mine);
-  if (won) { lastWins.push(mine); s.starlight += recipe.bonus; if (recipe.bonus) s.combos++; if (recipe.name === 'CONSTELLATION') lastWins = []; }
+  if (won) { lastWins.push(mine); s.starlight += recipe.bonus; if (recipe.bonus) s.combos++; if (recipe.name === 'CONSTELLATION') lastWins = []; if (recipe.name === 'FLUSH') lastPlayed = []; }
   else lastWins = [];
   if (m.reflect) s.wardenLife -= m.reflect;
   if (m.mend) { s.life += m.mend; pendingDraw++; }
@@ -93,7 +93,7 @@ function play(i) {
     const before = lanes[selectedLane].broken;
     lanes[selectedLane] = laneLoss({ ...lanes[selectedLane], name: LANES[selectedLane].name });
     if (s.round > 8) { const other = (selectedLane + 1) % 3; const wasBroken = lanes[other].broken; lanes[other] = laneLoss({ ...lanes[other], name: LANES[other].name }); if (lanes[other].broken && !wasBroken) { s.life -= 6; laneNote += ` + ${LANES[other].name} BREAKS: -6 ♥`; } } // Ring 3: every loss darkens two lanes
-    laneNote = lanes[selectedLane].note;
+    laneNote = lanes[selectedLane].note + laneNote;
     if (lanes[selectedLane].broken && !before) { s.life -= 6; s.rings = lanes.filter((l) => !l.broken).length; }
   }
   // ONE eclipse system only: the lane meters. No global meter, no double cut.
